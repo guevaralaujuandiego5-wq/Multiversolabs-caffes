@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9 Cafés de Montepaone | MultiversoLabs</title>
+<style>
+  :root {
+    --bg-matte: #16222f;
+    --glass-bg: rgba(28, 46, 66, 0.46);
+    --glass-border: rgba(140, 185, 225, 0.25);
+    --text-main: #e6eff8;
+    --text-muted: #b4c8dc;
+    --accent-blue: #5c9ce6;
+    --accent-amber: #f2a65a;
+    --ok: #58c99d;
+    --closed: #e07a5f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background-color: var(--bg-matte); color: var(--text-main); overflow-x: hidden; }
+
+  .bg-fixed {
+    position: fixed; inset: 0; z-index: -2;
+    background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+    filter: brightness(0.42) saturate(0.8);
+  }
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(5, 12, 22, 0.4);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.35s ease;
+  }
+  .glass:hover {
+    border-color: rgba(242, 166, 90, 0.55);
+    box-shadow: 0 12px 36px rgba(92, 156, 230, 0.22), 0 0 18px rgba(242, 166, 90, 0.14);
+    transform: translateY(-3px) scale(1.008);
+  }
+
+  /* Armado desde los lados hacia adentro al enfocar el sector */
+  .reveal-block {
+    opacity: 0;
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+  }
+  .reveal-from-left { transform: translateX(-75px); }
+  .reveal-from-right { transform: translateX(75px); }
+  .reveal-block.in-view { opacity: 1; transform: translateX(0); }
+
+  /* Brillo, pulso (palpitación) y rebote periódico + en interacción */
+  @keyframes bloquePulso {
+    0%, 100% {
+      transform: translateY(0) scale(1);
+      box-shadow: 0 8px 30px rgba(5, 12, 22, 0.4), 0 0 0 rgba(242, 166, 90, 0);
+    }
+    45% {
+      transform: translateY(-4px) scale(1.012);
+      box-shadow: 0 14px 36px rgba(92, 156, 230, 0.25), 0 0 22px rgba(242, 166, 90, 0.22);
+    }
+    70% {
+      transform: translateY(1px) scale(0.996);
+    }
+  }
+  @keyframes reboteInteraccion {
+    0% { transform: scale(1); filter: brightness(1); }
+    35% { transform: translateY(-6px) scale(1.022); filter: brightness(1.14); }
+    65% { transform: translateY(2px) scale(0.992); filter: brightness(1.04); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+  .glass.ambient-pulse {
+    animation: bloquePulso 5.2s ease-in-out infinite;
+    animation-delay: var(--pulse-delay, 0s);
+  }
+  .glass.bounce-hit {
+    animation: reboteInteraccion 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    border-color: var(--accent-amber);
+  }
+
+  .btn-glass {
+    background: rgba(40, 68, 98, 0.42);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    padding: 9px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.25s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+  .btn-glass:hover, .btn-glass.active {
+    background: rgba(92, 156, 230, 0.35);
+    border-color: var(--accent-blue);
+    transform: translateY(-2px);
+  }
+
+  header {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 28px; pointer-events: none;
+  }
+  .menu-btn {
+    pointer-events: auto; font-size: 2rem;
+    background: rgba(22, 34, 47, 0.52); border: 1px solid var(--glass-border);
+    color: var(--text-main); border-radius: 12px; padding: 4px 14px; cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+  .dropdown-menu {
+    pointer-events: auto; position: absolute; top: 76px; left: 28px;
+    display: none; flex-direction: column; gap: 10px; padding: 15px; width: 245px;
+  }
+  .dropdown-menu.active { display: flex; }
+
+  .lang-box {
+    display: flex; flex-direction: column; gap: 6px;
+    padding-top: 8px; border-top: 1px solid var(--glass-border);
+  }
+  .lang-label { font-size: 0.78rem; color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase; }
+  .lang-select {
+    background: rgba(16, 29, 43, 0.82); color: var(--text-main);
+    border: 1px solid var(--glass-border); border-radius: 10px;
+    padding: 8px 10px; font-size: 0.88rem; cursor: pointer;
+  }
+
+  .logo-3d { position: fixed; top: 15px; right: 20px; z-index: 100; perspective: 600px; cursor: pointer; pointer-events: auto; }
+  .taza-box { width: 55px; height: 55px; transform-style: preserve-3d; animation: girar 6s infinite linear; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.25); backdrop-filter: blur(6px); border-radius: 50%; border: 1px solid rgba(255,255,255,0.7); box-shadow: 0 4px 12px rgba(0,0,0,0.25); transition: transform 0.2s; }
+  .logo-3d:hover .taza-box { animation-play-state: paused; transform: scale(1.15) rotateY(20deg); }
+  @keyframes girar { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(360deg); } }
+
+  .hero {
+    min-height: 76vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    padding: 105px 20px 30px; position: relative;
+  }
+  .hero-bg {
+    position: absolute; inset: 20px; border-radius: 24px; z-index: -1;
+    background-size: cover; background-position: center;
+    transition: background-image 0.8s ease-in-out;
+    border: 1px solid var(--glass-border);
+  }
+  .bitacora-box {
+    width: 100%; max-width: 1060px;
+    padding: 32px; position: relative; overflow: hidden;
+  }
+  .bitacora-box::after {
+    content: ""; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(180, 220, 255, 0.18), transparent);
+    animation: sheen 6s infinite;
+  }
+  @keyframes sheen { 0% { left: -100%; } 40%, 100% { left: 150%; } }
+
+  section { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
+
+  .search-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+  .search-input, .filter-select {
+    background: rgba(16, 29, 43, 0.72); color: var(--text-main);
+    border: 1px solid var(--glass-border); border-radius: 10px;
+    padding: 10px 14px; font-size: 0.92rem;
+  }
+  .search-input { flex: 1 1 240px; }
+
+  .grid-cafes { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .grid-cafes { grid-template-columns: 1fr; } }
+
+  svg.mapa-montepaone { width: 100%; height: auto; display: block; border-radius: 12px; }
+  .node { cursor: pointer; }
+  .node.dimmed { opacity: 0.22; }
+  .node text { font-size: 11px; fill: var(--text-main); pointer-events: none; }
+
+  .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip {
+    background: rgba(22, 38, 56, 0.72); color: var(--text-main);
+    border: 1px solid var(--glass-border); border-radius: 999px;
+    padding: 6px 12px; font-size: 0.82rem; cursor: pointer;
+  }
+  .chip.selected { border-color: var(--accent-amber); color: var(--accent-amber); }
+
+  .pill {
+    display: inline-block; font-size: 0.78rem; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; margin-right: 6px; margin-bottom: 10px;
+  }
+  .pill-lab { background: rgba(92, 156, 230, 0.2); color: #9ec8f7; }
+  .pill-open { background: rgba(88, 201, 157, 0.2); color: var(--ok); }
+  .pill-closed { background: rgba(224, 122, 95, 0.2); color: var(--closed); }
+
+  .data-box {
+    margin-top: 14px; padding: 14px; border-radius: 12px;
+    background: rgba(14, 26, 39, 0.58); border: 1px solid rgba(255,255,255,0.08);
+    display: grid; gap: 8px; font-size: 0.9rem; line-height: 1.45;
+  }
+
+  .taza-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; align-items: center; }
+  @media (max-width: 860px) { .taza-grid { grid-template-columns: 1fr; } }
+  #taza-canvas-wrap {
+    width: 100%; height: 340px; border-radius: 14px; overflow: hidden;
+    background: rgba(10, 19, 30, 0.72); border: 1px solid var(--glass-border);
+  }
+
+  .book-container {
+    display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr));
+    gap: 18px; padding-bottom: 6px;
+  }
+  @media (max-width: 720px) { .book-container { grid-template-columns: 1fr; } }
+  .book-page {
+    height: 270px; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--glass-border);
+  }
+  .book-page img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .reviews-grid { display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+  @media (max-width: 780px) { .reviews-grid { grid-template-columns: 1fr; } }
+  .stars { color: var(--accent-amber); font-size: 0.9rem; margin-bottom: 6px; }
+
+  .footer-grid {
+    max-width: 1100px; margin: 32px auto 24px; padding: 0 20px;
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px;
+  }
+  @media (max-width: 780px) { .footer-grid { grid-template-columns: 1fr; } }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+<div class="bg-fixed"></div>
+
+<header>
+  <button class="menu-btn" id="btnMenu" onclick="toggleMenu()">☰</button>
+  <nav class="dropdown-menu glass" id="menu">
+    <a href="#buscador-montepaone" class="btn-glass" id="navCafes" onclick="closeMenu()">9 Caffè Montepaone</a>
+    <a href="#taza-3d-espacio" class="btn-glass" id="navTaza" onclick="closeMenu()">Tazza 3D</a>
+    <a href="#cuaderno" class="btn-glass" id="navCuaderno" onclick="closeMenu()">Quaderno Visivo</a>
+    <a href="#calificaciones-google" class="btn-glass" id="navGoogle" onclick="closeMenu()">Top Google</a>
+    <a href="#contacto" class="btn-glass" id="navContacto" onclick="closeMenu()">Contatti</a>
+    <div class="lang-box">
+      <label for="selectIdioma" class="lang-label" id="lblIdioma">Lingua / Language</label>
+      <select id="selectIdioma" class="lang-select" aria-label="Language">
+        <option value="it">Italiano (IT)</option>
+        <option value="en">English (EN)</option>
+        <option value="de">Deutsch (DE)</option>
+        <option value="fr">Français (FR)</option>
+        <option value="es">Español (ES)</option>
+      </select>
+    </div>
+  </nav>
+
+  <div class="logo-3d" title="Café & Natura" onclick="this.querySelector('.taza-box').style.transform='rotateY(180deg) scale(1.2)'">
+    <div class="taza-box">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="#5c3a21" stroke="#fff" stroke-width="1.5">
+        <path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+        <path d="M6 1v3M10 1v3M14 1v3" stroke="#fff" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<div class="hero reveal-block reveal-from-left">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="bitacora-box glass ambient-pulse" style="--pulse-delay: 0s;">
+    <span class="pill pill-lab" id="heroBadge">Calabria / Montepaone</span>
+    <h1 id="heroTitle" style="font-size: 2rem; margin-bottom: 10px;">Spazio di Lavoro & Costellazione Caffè</h1>
+    <p id="heroDesc" style="opacity: 0.92; max-width: 760px; margin: 0 auto 18px; line-height: 1.55;">
+      Ambiente di lavoro e pausa collegato ai 9 caffè di Montepaone, con orario in tempo reale in Italia e simulatore di tazza 3D.
+    </p>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn-glass" id="btnCambiarFoto" onclick="cambiarFotoHero()">↻ Cambia vista</button>
+      <a href="#buscador-montepaone" class="btn-glass" id="btnIrBuscador">🔍 Cerca caffè</a>
+    </div>
+  </div>
+</div>
+
+<section id="buscador-montepaone" class="reveal-block reveal-from-right">
+  <div class="glass ambient-pulse" style="padding: 26px; --pulse-delay: 0.8s;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <h2 id="tituloBuscador">Ricerca dei 9 Caffè · Montepaone</h2>
+      <span id="relojItalia" style="font-size:0.88rem; color:var(--text-muted);">Ora Italia: --:--</span>
+    </div>
+
+    <div class="search-bar" role="search">
+      <input id="buscador" class="search-input" type="search" placeholder="Cerca per nome, via o specialità..." autocomplete="off" />
+      <select id="filtroServicio" class="filter-select" aria-label="Filtrar por servicio">
+        <option value="todos">Tutti i servizi</option>
+        <option value="Terraza">Terrazza</option>
+        <option value="Domicilio">Consegna</option>
+        <option value="Para llevar">Asporto</option>
+        <option value="24h">24h</option>
+      </select>
+      <button id="btnAbiertos" class="btn-glass" type="button">Aperti ora</button>
+    </div>
+
+    <div class="grid-cafes">
+      <div class="glass ambient-pulse" style="padding: 14px; --pulse-delay: 1.4s;">
+        <svg class="mapa-montepaone" viewBox="0 0 600 340" role="img" aria-label="Mapa de los 9 cafés en Montepaone">
+          <rect width="600" height="340" fill="rgba(16, 34, 46, 0.85)" />
+          <path d="M0,280 Q300,262 600,290 L600,340 L0,340 Z" fill="#2a6f7b" opacity=".38" />
+          <line x1="40" y1="168" x2="560" y2="168" stroke="#f2a65a" stroke-width="2.5" stroke-dasharray="6 6" opacity=".6" />
+          <text x="45" y="155" fill="#f2a65a" font-size="11" id="svgEje">Asse Via Nazionale / Lido</text>
+          <g id="nodes"></g>
+        </svg>
+        <div class="chips-wrap" id="chips"></div>
+      </div>
+
+      <aside class="glass ambient-pulse" id="detalle" style="padding: 20px; --pulse-delay: 2.1s;" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
+<section id="taza-3d-espacio" class="reveal-block reveal-from-left">
+  <div class="glass ambient-pulse" style="padding: 26px; --pulse-delay: 2.7s;">
+    <h2 id="tituloTaza3D" style="margin-bottom: 14px;">☕ Tazza 3D Interattiva · Montepaone</h2>
+    <div class="taza-grid">
+      <div id="taza-canvas-wrap"></div>
+      <div class="glass ambient-pulse" id="panel-taza-3d" style="padding: 20px; --pulse-delay: 3.2s;">
+        <span class="pill pill-lab" id="hintTaza3D">1 clic: info · 2 clic o pulsante: apri</span>
+        <h3 id="taza-nombre" style="margin-bottom: 8px;">GAMASINI</h3>
+        <p id="taza-info" style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px;"></p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-glass" id="btn-rotar-taza" type="button">⟳ Ruota / Pausa</button>
+          <a class="btn-glass" id="taza-enlace" href="https://maps.google.com/?q=Via+Nazionale+260+Montepaone" target="_blank" rel="noopener noreferrer">Apri posizione</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cuaderno" class="reveal-block reveal-from-right">
+  <div class="glass ambient-pulse" style="padding: 26px; --pulse-delay: 3.8s;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom: 14px;">
+      <h3 id="titulo-cuaderno">Quaderno Visivo · GAMASINI</h3>
+      <span id="subtitulo-cuaderno" style="font-size:0.85rem; color:var(--text-muted);"></span>
+    </div>
+    <div class="book-container" id="bookGallery"></div>
+  </div>
+</section>
+
+<section id="calificaciones-google" class="reveal-block reveal-from-left">
+  <div class="glass ambient-pulse" style="padding: 26px; --pulse-delay: 4.4s;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h3 id="titulo-google">⭐ 3 Migliori Recensioni Google · GAMASINI</h3>
+      <span id="subtitulo-google" style="font-size:0.85rem; color:var(--text-muted);"></span>
+    </div>
+    <div class="reviews-grid" id="reviewsList"></div>
+  </div>
+</section>
+
+<footer class="footer-grid reveal-block reveal-from-right" id="contacto">
+  <div class="glass ambient-pulse" style="padding: 26px; --pulse-delay: 1.1s;">
+    <h3 id="tituloContacto">Contatti</h3>
+    <p style="margin: 10px 0;">✉️ contacto@multiversolabs.space</p>
+    <p id="eticaTexto" style="font-size:0.85rem; color:var(--text-muted);">Etica digitale per design: nessun cookie di tracciamento o terze parti invasive.</p>
+    <div style="margin-top: 14px; display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="https://multiversolabs.space" target="_blank" rel="noopener noreferrer" class="btn-glass">Multiversolabs.space</a>
+      <a href="https://www.buymeacoffee.com" target="_blank" rel="noopener noreferrer" class="btn-glass">☕ Buy Me a Coffee</a>
+    </div>
+  </div>
+  <div class="glass ambient-pulse" style="padding: 16px; --pulse-delay: 2.3s;">
+    <h4 id="tituloMapaPie" style="margin-bottom: 8px;">📍 Montepaone, Calabria</h4>
+    <iframe
+      src="https://www.google.com/maps?q=Montepaone,+CZ,+Italy&output=embed"
+      width="100%" height="175" style="border:0; border-radius:10px; filter:invert(90%) hue-rotate(180deg);" loading="lazy">
+    </iframe>
+  </div>
+</footer>
+
+<script>
+  const i18n = {
+    it: {
+      lang: "it",
+      navCafes: "9 Caffè Montepaone", navTaza: "Tazza 3D", navCuaderno: "Quaderno Visivo",
+      navGoogle: "Top Google", navContacto: "Contatti", lblIdioma: "Lingua",
+      heroBadge: "Calabria / Montepaone",
+      heroTitle: "Costellazione Caffè - Montepaone",
+      heroDesc: "Ambiente di lavoro e pausa collegato ai 9 caffè di Montepaone, con orario in tempo reale in Italia e simulatore di tazza 3D.",
+      btnCambiarFoto: "↻ Cambia vista", btnIrBuscador: "🔍 Cerca caffè",
+      tituloBuscador: "Ricerca dei 9 Caffè · Montepaone",
+      buscadorPh: "Cerca per nome, via o specialità...",
+      servTodos: "Tutti i servizi", servTerraza: "Terrazza", servDomicilio: "Consegna", servParaLlevar: "Asporto",
+      btnAbiertos: "Aperti ora", relojPrefijo: "Ora Italia",
+      svgEje: "Asse Via Nazionale / Lido",
+      abierto: "Aperto ora", cerrado: "Chiuso ora", cerradoHoy: "Chiuso oggi",
+      abiertoCorto: "Aperto", cerradoCorto: "Chiuso",
+      d1: "1. Stato all'accesso", d2: "2. Orario oggi", d3: "3. Specialità", d4: "4. Servizi", d5: "5. Percorso / Link",
+      verMapa: "Apri su Google Maps", sinResultados: "Nessun risultato", sinResultadosSub: "Modifica il filtro o la ricerca.",
+      tituloTaza3D: "☕ Tazza 3D Interattiva · Montepaone",
+      hintTaza3D: "1 clic: info · 2 clic o pulsante: apri",
+      rotarTaza: "⟳ Ruota / Pausa", abrirUbicacion: "Apri posizione",
+      cuadernoPrefijo: "Quaderno Visivo", cuadernoSub: "3 viste del locale",
+      googlePrefijo: "⭐ 3 Migliori Recensioni Google", googleSub: "Aggiornate al clic sul caffè",
+      tituloContacto: "Contatti",
+      eticaTexto: "Etica digitale per design: nessun cookie di tracciamento o terze parti invasive.",
+      tituloMapaPie: "📍 Montepaone, Calabria"
+    },
+    en: {
+      lang: "en",
+      navCafes: "9 Montepaone Cafés", navTaza: "3D Cup", navCuaderno: "Visual Notebook",
+      navGoogle: "Top Google", navContacto: "Contact", lblIdioma: "Language",
+      heroBadge: "Calabria / Montepaone",
+      heroTitle: "Workspace & Coffee Constellation",
+      heroDesc: "Workspace and pause hub connected to Montepaone's 9 cafés, with live Italy time and a 3D cup simulator.",
+      btnCambiarFoto: "↻ Switch view", btnIrBuscador: "🔍 Search café",
+      tituloBuscador: "Search the 9 Cafés · Montepaone",
+      buscadorPh: "Search by name, street or specialty...",
+      servTodos: "All services", servTerraza: "Terrace", servDomicilio: "Delivery", servParaLlevar: "Takeaway",
+      btnAbiertos: "Open now", relojPrefijo: "Italy Time",
+      svgEje: "Via Nazionale / Lido Axis",
+      abierto: "Open now", cerrado: "Closed now", cerradoHoy: "Closed today",
+      abiertoCorto: "Open", cerradoCorto: "Closed",
+      d1: "1. Status on entry", d2: "2. Today's hours", d3: "3. Specialty", d4: "4. Services", d5: "5. Route / Link",
+      verMapa: "Open in Google Maps", sinResultados: "No matches", sinResultadosSub: "Adjust the filter or search query.",
+      tituloTaza3D: "☕ Interactive 3D Cup · Montepaone",
+      hintTaza3D: "1 click: info · 2 clicks or button: open",
+      rotarTaza: "⟳ Rotate / Pause", abrirUbicacion: "Open location",
+      cuadernoPrefijo: "Visual Notebook", cuadernoSub: "3 views of the venue",
+      googlePrefijo: "⭐ Top 3 Google Reviews", googleSub: "Updates when clicking a café",
+      tituloContacto: "Contact",
+      eticaTexto: "Digital ethics by design: no tracking cookies or intrusive third parties.",
+      tituloMapaPie: "📍 Montepaone, Calabria"
+    },
+    de: {
+      lang: "de",
+      navCafes: "9 Cafés Montepaone", navTaza: "3D-Tasse", navCuaderno: "Bildheft",
+      navGoogle: "Top Google", navContacto: "Kontakt", lblIdioma: "Sprache",
+      heroBadge: "Kalabrien / Montepaone",
+      heroTitle: "Arbeitsraum & Café-Konstellation",
+      heroDesc: "Arbeits- und Pausenbereich verbunden mit den 9 Cafés in Montepaone, inklusive Italien-Zeit und 3D-Tasse.",
+      btnCambiarFoto: "↻ Ansicht wechseln", btnIrBuscador: "🔍 Café suchen",
+      tituloBuscador: "Suche in 9 Cafés · Montepaone",
+      buscadorPh: "Nach Name, Straße oder Spezialität suchen...",
+      servTodos: "Alle Dienste", servTerraza: "Terrasse", servDomicilio: "Lieferung", servParaLlevar: "Zum Mitnehmen",
+      btnAbiertos: "Jetzt geöffnet", relojPrefijo: "Zeit Italien",
+      svgEje: "Achse Via Nazionale / Lido",
+      abierto: "Jetzt geöffnet", cerrado: "Jetzt geschlossen", cerradoHoy: "Heute geschlossen",
+      abiertoCorto: "Offen", cerradoCorto: "Geschlossen",
+      d1: "1. Status beim Aufruf", d2: "2. Heutige Zeiten", d3: "3. Spezialität", d4: "4. Services", d5: "5. Route / Link",
+      verMapa: "In Google Maps öffnen", sinResultados: "Keine Treffer", sinResultadosSub: "Filter oder Suche anpassen.",
+      tituloTaza3D: "☕ Interaktive 3D-Tasse · Montepaone",
+      hintTaza3D: "1 Klick: Info · 2 Klicks oder Button: öffnen",
+      rotarTaza: "⟳ Drehen / Pause", abrirUbicacion: "Ort öffnen",
+      cuadernoPrefijo: "Bildheft", cuadernoSub: "3 Ansichten des Lokals",
+      googlePrefijo: "⭐ Top 3 Google-Bewertungen", googleSub: "Wechselt beim Klick auf ein Café",
+      tituloContacto: "Kontakt",
+      eticaTexto: "Digitale Ethik by Design: keine Tracking-Cookies oder aufdringliche Dritte.",
+      tituloMapaPie: "📍 Montepaone, Kalabrien"
+    },
+    fr: {
+      lang: "fr",
+      navCafes: "9 Cafés Montepaone", navTaza: "Tasse 3D", navCuaderno: "Carnet Visuel",
+      navGoogle: "Top Google", navContacto: "Contact", lblIdioma: "Langue",
+      heroBadge: "Calabre / Montepaone",
+      heroTitle: "Espace de Travail & Constellation Café",
+      heroDesc: "Espace de travail et de pause relié aux 9 cafés de Montepaone, heure d'Italie en direct et tasse 3D.",
+      btnCambiarFoto: "↻ Changer de vue", btnIrBuscador: "🔍 Chercher un café",
+      tituloBuscador: "Recherche des 9 Cafés · Montepaone",
+      buscadorPh: "Rechercher par nom, rue ou spécialité...",
+      servTodos: "Tous les services", servTerraza: "Terrasse", servDomicilio: "Livraison", servParaLlevar: "À emporter",
+      btnAbiertos: "Ouverts maintenant", relojPrefijo: "Heure Italie",
+      svgEje: "Axe Via Nazionale / Lido",
+      abierto: "Ouvert maintenant", cerrado: "Fermé maintenant", cerradoHoy: "Fermé aujourd'hui",
+      abiertoCorto: "Ouvert", cerradoCorto: "Fermé",
+      d1: "1. État à l'accès", d2: "2. Horaires du jour", d3: "3. Spécialité", d4: "4. Services", d5: "5. Itinéraire / Lien",
+      verMapa: "Ouvrir dans Google Maps", sinResultados: "Aucun résultat", sinResultadosSub: "Ajustez le filtre ou la recherche.",
+      tituloTaza3D: "☕ Tasse 3D Interactive · Montepaone",
+      hintTaza3D: "1 clic : infos · 2 clics ou bouton : ouvrir",
+      rotarTaza: "⟳ Rotation / Pause", abrirUbicacion: "Ouvrir le lieu",
+      cuadernoPrefijo: "Carnet Visuel", cuadernoSub: "3 vues du lieu",
+      googlePrefijo: "⭐ Top 3 Avis Google", googleSub: "Change au clic sur chaque café",
+      tituloContacto: "Contact",
+      eticaTexto: "Éthique numérique dès la conception : sans cookies de suivi ni tiers intrusifs.",
+      tituloMapaPie: "📍 Montepaone, Calabre"
+    },
+    es: {
+      lang: "es",
+      navCafes: "9 Cafés Montepaone", navTaza: "Taza 3D", navCuaderno: "Cuaderno Visual",
+      navGoogle: "Top Google", navContacto: "Contacto", lblIdioma: "Idioma",
+      heroBadge: "Calabria / Montepaone",
+      heroTitle: "Constelación Cafetera - Montepaone",
+      heroDesc: "Entorno de trabajo y pausa conectado a los 9 cafés de Montepaone, con horario en vivo de Italia y simulador de taza en 3D.",
+      btnCambiarFoto: "↻ Cambiar vista", btnIrBuscador: "🔍 Buscar café",
+      tituloBuscador: "Buscador de los 9 Cafés · Montepaone",
+      buscadorPh: "Buscar por nombre, calle o especialidad...",
+      servTodos: "Todos los servicios", servTerraza: "Terraza", servDomicilio: "Domicilio", servParaLlevar: "Para llevar",
+      btnAbiertos: "Abiertos ahora", relojPrefijo: "Hora Italia",
+      svgEje: "Eje Via Nazionale / Lido",
+      abierto: "Abierto ahora", cerrado: "Cerrado ahora", cerradoHoy: "Cerrado hoy",
+      abiertoCorto: "Abierto", cerradoCorto: "Cerrado",
+      d1: "1. Estado al acceder", d2: "2. Horario hoy", d3: "3. Especialidad", d4: "4. Servicios", d5: "5. Ruta / Enlace",
+      verMapa: "Ver en Google Maps", sinResultados: "Sin coincidencias", sinResultadosSub: "Ajusta el filtro o la búsqueda.",
+      tituloTaza3D: "☕ Taza 3D Interactiva · Montepaone",
+      hintTaza3D: "1 clic: info · 2 clics o botón: abrir",
+      rotarTaza: "⟳ Rotar / Pausar", abrirUbicacion: "Abrir ubicación",
+      cuadernoPrefijo: "Cuaderno Visual", cuadernoSub: "3 vistas del café",
+      googlePrefijo: "⭐ 3 Mejores Calificaciones de Google", googleSub: "Cambia al hacer clic en cada café",
+      tituloContacto: "Contacto",
+      eticaTexto: "Ética digital por diseño: sin cookies de rastreo ni terceros invasivos.",
+      tituloMapaPie: "📍 Montepaone, Calabria"
+    }
+  };
+
+  let idiomaActual = "it";
+  const t = () => i18n[idiomaActual] || i18n.it;
+
+  // Rebote y brillo al interactuar con cualquier tarjeta o botón
+  function dispararReboteElemento(el) {
+    const tarjeta = el ? el.closest(".glass") : null;
+    if (!tarjeta) return;
+    tarjeta.classList.remove("bounce-hit");
+    void tarjeta.offsetWidth;
+    tarjeta.classList.add("bounce-hit");
+    setTimeout(() => tarjeta.classList.remove("bounce-hit"), 600);
+  }
+
+  document.addEventListener("click", (e) => {
+    dispararReboteElemento(e.target);
+  });
+
+  // Armado de bloques desde los lados hacia adentro conforme se enfocan en pantalla
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in-view");
+        const book = entry.target.querySelector("#bookGallery");
+        if (book) book.classList.add("visible");
+      }
+    });
+  }, { threshold: 0.14 });
+
+  document.querySelectorAll(".reveal-block").forEach((el) => revealObserver.observe(el));
+
+  const fotosHero = [
+    'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1600&q=80',
+    'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1600&q=80',
+    'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=80'
+  ];
+  let idxFoto = 0;
+  const heroBg = document.getElementById('heroBg');
+  function cambiarFotoHero() {
+    idxFoto = (idxFoto + 1) % fotosHero.length;
+    heroBg.style.backgroundImage = `url('${fotosHero[idxFoto]}')`;
+  }
+  heroBg.style.backgroundImage = `url('${fotosHero[0]}')`;
+
+  function toggleMenu() { document.getElementById('menu').classList.toggle('active'); }
+  function closeMenu() { document.getElementById('menu').classList.remove('active'); }
+
+  const locales = [
+    {
+      id: 1, x: 110, y: 115, nombre: "GAMASINI", dir: "Via Nazionale, 260",
+      horario: "05:00–22:00", foco: "Madrugadores, café rápido e Instagram",
+      especialidad: "Espresso rápido y brioche clásica", servicios: ["Para llevar"],
+      enlace: "https://maps.google.com/?q=Via+Nazionale+260+Montepaone",
+      fotos: [
+        "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=700&q=80"
+      ],
+      topGoogle: [
+        { autor: "Google · 5★", texto: "Ideal para empezar temprano con un buen espresso y servicio ágil." },
+        { autor: "Google · 5★", texto: "Brioche fresca y trato cercano en el eje de Via Nazionale." },
+        { autor: "Google · 5★", texto: "Parada rápida y fiable antes de seguir camino por la costa." }
+      ],
+      tramosPorDia: { 0: [[300,1320]], 1: [[300,1320]], 2: [[300,1320]], 3: [[300,1320]], 4: [[300,1320]], 5: [[300,1320]], 6: [[300,1320]] }
+    },
+    {
+      id: 2, x: 165, y: 168, nombre: "The Station Bar", dir: "Via Nazionale, 260",
+      horario: "L-V 06:00–00:00 · FDS 06:30–00:00", foco: "Desayunos, terraza, bocados y domicilio",
+      especialidad: "Desayunos completos, aperitivo y bocados", servicios: ["Terraza", "Domicilio", "Para llevar"],
+      enlace: "https://maps.google.com/?q=The+Station+Bar+Via+Nazionale+260+Montepaone",
+      fotos: [
+        "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=700&q=80"
+      ],
+      topGoogle: [
+        { autor: "Google · 5★", texto: "Buen ambiente desde el desayuno hasta la tarde con opción de terraza." },
+        { autor: "Google · 5★", texto: "Variedad de café y bocados para una pausa cómoda en Montepaone." },
+        { autor: "Google · 5★", texto: "Servicio atento y horario amplio para distintos momentos del día." }
+      ],
+      tramosPorDia: { 0: [[360,1440]], 1: [[360,1440]], 2: [[360,1440]], 3: [[360,1440]], 4: [[360,1440]], 5: [[390,1440]], 6: [[390,1440]] }
+    },
+    {
+      id: 3, x: 225, y: 205, nombre: "BLUE MOON Montepaone", dir: "Via Nazionale, 256",
+      horario: "24h (martes cerrado)", foco: "Café, cruasanes, helados y horario 24h",
+      especialidad: "Cornetti calientes, gelato y café", servicios: ["24h", "Para llevar"],
+      enlace: "https://maps.google.com/?q=Via+Nazionale+256+Montepaone",
+      fotos: [
+        "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=700&q=80"
+      ],
+      topGoogle: [
+        { autor: "Google · 5★", texto: "Muy práctico contar con café y dulces disponibles a casi cualquier hora." },
+        { autor: "Google · 5★", texto: "Cornetti y propuestas dulces sabrosas en plena Via Nazionale." },
+        { autor: "Google · 5★", texto: "Buena alternativa tanto de día como en salidas nocturnas." }
+      ],
+      tramosPorDia: { 0: [[0,1440]], 1: [], 2: [[0,1440]], 3: [[0,1440]], 4: [[0,1440]], 5: [[0,1440]], 6: [[0,1440]] }
+    },
+    {
+      id: 4, x: 295, y: 128, nombre: "Bar Cornetteria... La Dolce Vita", dir: "Via Nazionale, 224",
+      horario: "24h", foco: "Bollería, pastelería y heladería continua",
+      especialidad: "Cornetteria continua y pastelería", servicios: ["24h", "Para llevar"],
+      enlace: "https://maps.google.com/?q=Via+Nazionale+224+Montepaone",
+      fotos: [
+        "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=700&q=80"
+      ],
+      topGoogle: [
+        { autor: "Google · 5★", texto: "Surtido de cornetteria y dulce muy completo en cualquier momento." },
+        { autor: "Google · 5★", texto: "Excelente opción continua para acompañar un buen café." },
+        { autor: "Google · 5★", texto: "Atención constante y ambiente agradable en Montepaone." }
+      ],
+      tramosPorDia: { 0: [[0,1440]], 1: [[0,1440]], 2: [[0,1440]], 3: [[0,1440]], 4: [[0,1440]], 5: [[0,1440]], 6: [[0,1440]] }
+    },
+    {
+      id: 5, x: 350, y: 185, nombre: "L’arte del grano", dir: "Via Nazionale",
+      horario: "L-V partido · Sáb hasta 21:00 · Dom cerr.", foco: "Recogida rápida, envío y Facebook",
+      especialidad: "Café en grano/molido y envío", servicios: ["Domicilio", "Para llevar"],
+      enlace: "https://maps.google.com/?q=Via+Nazionale+Montepaone",
+      fotos: [
+        "https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=700&q=80"
+      ],
+      topGoogle: [
+        { autor: "Google · 5★", texto: "Especialidad en café en grano y molido con sabor muy cuidado." },
+        { autor: "Google · 5★", texto: "Perfecto para llevar café a casa o pedir con envío local." },
+        { autor: "Google · 5★", texto: "Conocimiento del producto y trato amable al elegir mezcla." }
+      ],
+      tramosPorDia: { 0: [[420,780],[960,1200]], 1: [[420,780],[960,1200]], 2: [[420,780],[960,1200]], 3: [[420,780],[960,1200]], 4: [[420,780],[960,1200]], 5: [[450,1260]], 6: [] }
+    },
+    {
+      id: 6, x: 405, y: 112, nombre: "Calabrian Bakery", dir: "Via Mazzini, 85",
+      horario: "06:00–23:00", foco: "Desayunos, pausa diaria y terraza",
+      especialidad: "Horneados diarios y desayunos", servicios: ["Terraza", "Para llevar"],
+      enlace: "https://maps.google.com/?q=Via+Mazzini+85+Montepaone",
+      fotos: [
+        "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=700&q=80"
+      ],
+      topGoogle: [
+        { autor: "Google · 5★", texto: "Horneados frescos y un rincón muy agradable para desayunar." },
+        { autor: "Google · 5★", texto: "Buen café y espacio cómodo para desconectar un rato." },
+        { autor: "Google · 5★", texto: "Calidad constante en su propuesta de panadería y cafetería." }
+      ],
+      tramosPorDia: { 0: [[360,1380]], 1: [[360,1380]], 2: [[360,1380]], 3: [[360,1380]], 4: [[360,1380]], 5: [[360,1380]], 6: [[360,1380]] }
+    },
+    {
+      id: 7, x: 455, y: 168, nombre: "Al Bacio Pasticceria", dir: "Via Beato Padre Pio, 1",
+      horario: "06:00–23:00", foco: "Dulce/salado, café y reparto a domicilio",
+      especialidad: "Pastelería artesanal y salados", servicios: ["Domicilio", "Para llevar"],
+      enlace: "https://maps.google.com/?q=Via+Beato+Padre+Pio+1+Montepaone",
+      fotos: [
+        "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=80"
+      ],
+      topGoogle: [
+        { autor: "Google · 5★", texto: "Pastelería cuidada y opciones dulces y saladas muy apetecibles." },
+        { autor: "Google · 5★", texto: "Gran combinación de café y repostería para llevar o compartir." },
+        { autor: "Google · 5★", texto: "Servicio amable y excelente presentación en cada visita." }
+      ],
+      tramosPorDia: { 0: [[360,1380]], 1: [[360,1380]], 2: [[360,1380]], 3: [[360,1380]], 4: [[360,1380]], 5: [[360,1380]], 6: [[360,1380]] }
+    },
+    {
+      id: 8, x: 505, y: 220, nombre: "Soverato Dolci Montepaone", dir: "Via Italo Balbo",
+      horario: "06:30–21:30", foco: "Desayunos, café, wifi y domicilio",
+      especialidad: "Desayunos dulces y caffetteria", servicios: ["Domicilio", "Para llevar"],
+      enlace: "https://maps.google.com/?q=Via+Italo+Balbo+Montepaone",
+      fotos: [
+        "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=80"
+      ],
+      topGoogle: [
+        { autor: "Google · 5★", texto: "Desayunos completos y dulces muy ricos para empezar la mañana." },
+        { autor: "Google · 5★", texto: "Buena caffetteria y comodidad para una pausa tranquila." },
+        { autor: "Google · 5★", texto: "Opción cómoda tanto en el local como para pedir." }
+      ],
+      tramosPorDia: { 0: [[390,1290]], 1: [[390,1290]], 2: [[390,1290]], 3: [[390,1290]], 4: [[390,1290]], 5: [[390,1290]], 6: [[390,1290]] }
+    },
+    {
+      id: 9, x: 540, y: 115, nombre: "Gusto Bar", dir: "Via Nausicaa",
+      horario: "M-D partido (lunes cerrado)", foco: "Bar de barrio y para llevar",
+      especialidad: "Café de barrio y pausa", servicios: ["Para llevar"],
+      enlace: "https://maps.google.com/?q=Via+Nausicaa+Montepaone",
+      fotos: [
+        "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=700&q=80",
+        "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=700&q=80"
+      ],
+      topGoogle: [
+        { autor: "Google · 5★", texto: "Auténtico ambiente de bar de barrio con trato cercano." },
+        { autor: "Google · 5★", texto: "Buen café para una pausa corta y directa en Via Nausicaa." },
+        { autor: "Google · 5★", texto: "Sencillo, acogedor y práctico para llevar." }
+      ],
+      tramosPorDia: { 0: [], 1: [[420,810],[990,1260]], 2: [[420,810],[990,1260]], 3: [[420,810],[990,1260]], 4: [[420,810],[990,1260]], 5: [[450,840],[1020,1320]], 6: [[450,840],[1020,1320]] }
+    }
+  ];
+
+  const nodesG = document.getElementById("nodes");
+  const chipsEl = document.getElementById("chips");
+  const detalleEl = document.getElementById("detalle");
+  const buscadorEl = document.getElementById("buscador");
+  const filtroServicioEl = document.getElementById("filtroServicio");
+  const btnAbiertosEl = document.getElementById("btnAbiertos");
+  const relojItaliaEl = document.getElementById("relojItalia");
+  const tituloCuadernoEl = document.getElementById("titulo-cuaderno");
+  const subtituloCuadernoEl = document.getElementById("subtitulo-cuaderno");
+  const tituloGoogleEl = document.getElementById("titulo-google");
+  const subtituloGoogleEl = document.getElementById("subtitulo-google");
+  const reviewsListEl = document.getElementById("reviewsList");
+  const bookGalleryEl = document.getElementById("bookGallery");
+
+  let soloAbiertos = false;
+  let seleccionadoId = locales[0].id;
+
+  function aplicarTextosIdioma() {
+    const d = t();
+    document.documentElement.lang = d.lang;
+    document.getElementById("navCafes").textContent = d.navCafes;
+    document.getElementById("navTaza").textContent = d.navTaza;
+    document.getElementById("navCuaderno").textContent = d.navCuaderno;
+    document.getElementById("navGoogle").textContent = d.navGoogle;
+    document.getElementById("navContacto").textContent = d.navContacto;
+    document.getElementById("lblIdioma").textContent = d.lblIdioma;
+    document.getElementById("heroBadge").textContent = d.heroBadge;
+    document.getElementById("heroTitle").textContent = d.heroTitle;
+    document.getElementById("heroDesc").textContent = d.heroDesc;
+    document.getElementById("btnCambiarFoto").textContent = d.btnCambiarFoto;
+    document.getElementById("btnIrBuscador").textContent = d.btnIrBuscador;
+    document.getElementById("tituloBuscador").textContent = d.tituloBuscador;
+    buscadorEl.placeholder = d.buscadorPh;
+    filtroServicioEl.options[0].textContent = d.servTodos;
+    filtroServicioEl.options[1].textContent = d.servTerraza;
+    filtroServicioEl.options[2].textContent = d.servDomicilio;
+    filtroServicioEl.options[3].textContent = d.servParaLlevar;
+    filtroServicioEl.options[4].textContent = d.serv24h;
+    btnAbiertosEl.textContent = d.btnAbiertos;
+    document.getElementById("svgEje").textContent = d.svgEje;
+    document.getElementById("tituloTaza3D").textContent = d.tituloTaza3D;
+    document.getElementById("hintTaza3D").textContent = d.hintTaza3D;
+    document.getElementById("btn-rotar-taza").textContent = d.rotarTaza;
+    document.getElementById("taza-enlace").textContent = d.abrirUbicacion;
+    document.getElementById("tituloContacto").textContent = d.tituloContacto;
+    document.getElementById("eticaTexto").textContent = d.eticaTexto;
+    document.getElementById("tituloMapaPie").textContent = d.tituloMapaPie;
+  }
+
+  function renderCuadernoLocal(l) {
+    const d = t();
+    tituloCuadernoEl.textContent = `${d.cuadernoPrefijo} · ${l.nombre}`;
+    subtituloCuadernoEl.textContent = `${l.dir} · ${d.cuadernoSub}`;
+    bookGalleryEl.innerHTML = l.fotos.map((url, idx) => `
+      <div class="book-page">
+        <img src="${url}" alt="${l.nombre} ${idx + 1}" loading="lazy">
+      </div>
+    `).join("");
+  }
+
+  function renderTopGoogleLocal(l) {
+    const d = t();
+    tituloGoogleEl.textContent = `${d.googlePrefijo} · ${l.nombre}`;
+    subtituloGoogleEl.textContent = `${l.dir} · ${d.googleSub}`;
+    reviewsListEl.innerHTML = l.topGoogle.slice(0, 3).map((item) => `
+      <div class="glass ambient-pulse" style="padding: 16px; --pulse-delay: 1.7s;">
+        <div class="stars">★★★★★</div>
+        <strong>${item.autor}</strong>
+        <p style="font-size:0.88rem; margin-top:6px; line-height:1.45; color:var(--text-muted);">"${item.texto}"</p>
+      </div>
+    `).join("");
+  }
+
+  function getTiempoItalia() {
+    const partes = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Rome", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
+    }).formatToParts(new Date());
+    const mapDias = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
+    const wk = partes.find(p => p.type === "weekday")?.value || "Sat";
+    const hh = Number(partes.find(p => p.type === "hour")?.value || 0);
+    const mm = Number(partes.find(p => p.type === "minute")?.value || 0);
+    return {
+      diaIndex: mapDias[wk] ?? 0,
+      diaTexto: wk,
+      minutos: hh * 60 + mm,
+      horaTexto: `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`
+    };
+  }
+
+  function fmtMin(min) {
+    if (min >= 1440) return "00:00";
+    return `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+  }
+
+  function evaluarEstadoLocal(local, tiempo = getTiempoItalia()) {
+    const d = t();
+    const tramos = local.tramosPorDia[tiempo.diaIndex] || [];
+    if (!tramos.length) return { abierto: false, etiqueta: d.cerrado, tramoHoy: `${d.cerradoHoy} (${local.horario})` };
+    const tramosTexto = tramos.map(([a, b]) => `${fmtMin(a)}–${fmtMin(b)}`).join(" · ");
+    const activo = tramos.find(([a, b]) => tiempo.minutos >= a && tiempo.minutos < b);
+    if (activo) {
+      return { abierto: true, etiqueta: d.abierto, tramoHoy: `${fmtMin(activo[0])}–${fmtMin(activo[1])} (${tramosTexto})` };
+    }
+    return { abierto: false, etiqueta: d.cerrado, tramoHoy: `${tramosTexto} · ${local.horario}` };
+  }
+
+  function cumpleFiltro(local, tiempo) {
+    const q = buscadorEl.value.trim().toLowerCase();
+    const serv = filtroServicioEl.value;
+    const estado = evaluarEstadoLocal(local, tiempo);
+    const txtOk = !q || [local.nombre, local.dir, local.especialidad, local.foco].some(v => v.toLowerCase().includes(q));
+    return txtOk && (serv === "todos" || local.servicios.includes(serv)) && (!soloAbiertos || estado.abierto);
+  }
+
+  function actualizarPanelTaza(l, estado) {
+    document.getElementById("taza-nombre").textContent = `#${l.id} · ${l.nombre}`;
+    document.getElementById("taza-info").textContent = `${estado.etiqueta} · ${l.dir} · ${l.especialidad}`;
+    document.getElementById("taza-enlace").href = l.enlace;
+  }
+
+  function renderDetalle(l, tiempo, estado) {
+    const d = t();
+    detalleEl.innerHTML = `
+      <span class="pill pill-lab">#${l.id} · Montepaone</span>
+      <span class="pill ${estado.abierto ? "pill-open" : "pill-closed"}">${estado.etiqueta}</span>
+      <h3>${l.nombre}</h3>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-top:6px;">${l.dir} · ${l.horario}</p>
+      <div class="data-box">
+        <div><strong>${d.d1} (${tiempo.horaTexto}):</strong> ${estado.etiqueta}</div>
+        <div><strong>${d.d2}:</strong> ${estado.tramoHoy}</div>
+        <div><strong>${d.d3}:</strong> ${l.especialidad}</div>
+        <div><strong>${d.d4}:</strong> ${l.servicios.join(", ")}</div>
+        <div><strong>${d.d5}:</strong> <a href="${l.enlace}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-amber);">${d.verMapa}</a></div>
+      </div>
+    `;
+    actualizarPanelTaza(l, estado);
+    renderCuadernoLocal(l);
+    renderTopGoogleLocal(l);
+  }
+
+  function renderVista() {
+    const d = t();
+    const tiempo = getTiempoItalia();
+    relojItaliaEl.textContent = `${d.relojPrefijo} (${tiempo.diaTexto}): ${tiempo.horaTexto}`;
+    const filtrados = locales.filter(l => cumpleFiltro(l, tiempo));
+    if (filtrados.length && !filtrados.some(l => l.id === seleccionadoId)) seleccionadoId = filtrados[0].id;
+
+    nodesG.innerHTML = "";
+    chipsEl.innerHTML = "";
+
+    locales.forEach((l) => {
+      const visible = filtrados.some(f => f.id === l.id);
+      const estado = evaluarEstadoLocal(l, tiempo);
+      const isSel = l.id === seleccionadoId;
+
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.classList.add("node");
+      if (!visible) g.classList.add("dimmed");
+      g.innerHTML = `
+        <circle cx="${l.x}" cy="${l.y}" r="${isSel ? 11 : 8}" fill="${estado.abierto ? "#f2a65a" : "#8fa3b0"}" stroke="${isSel ? "#ffffff" : "#0c1922"}" stroke-width="2" />
+        <text x="${l.x + 12}" y="${l.y + 4}">${l.id}. ${l.nombre.slice(0, 16)}</text>
+      `;
+      g.addEventListener("click", () => { seleccionadoId = l.id; renderVista(); });
+      nodesG.appendChild(g);
+
+      if (visible) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = `chip ${isSel ? "selected" : ""}`;
+        chip.textContent = `${l.id}. ${l.nombre} · ${estado.abierto ? d.abiertoCorto : d.cerradoCorto}`;
+        chip.addEventListener("click", () => { seleccionadoId = l.id; renderVista(); });
+        chipsEl.appendChild(chip);
+      }
+    });
+
+    const actual = locales.find(l => l.id === seleccionadoId);
+    if (actual) {
+      renderDetalle(actual, tiempo, evaluarEstadoLocal(actual, tiempo));
+    } else {
+      detalleEl.innerHTML = `<span class="pill pill-closed">${d.sinResultados}</span><h3>${d.sinResultados}</h3><p style="color:var(--text-muted); margin-top:6px;">${d.sinResultadosSub}</p>`;
+    }
+  }
+
+  document.getElementById("selectIdioma").addEventListener("change", (e) => {
+    idiomaActual = e.target.value;
+    aplicarTextosIdioma();
+    renderVista();
+  });
+
+  buscadorEl.addEventListener("input", renderVista);
+  filtroServicioEl.addEventListener("change", renderVista);
+  btnAbiertosEl.addEventListener("click", () => {
+    soloAbiertos = !soloAbiertos;
+    btnAbiertosEl.classList.toggle("active", soloAbiertos);
+    renderVista();
+  });
+
+  const wrap3D = document.getElementById("taza-canvas-wrap");
+  const scene3D = new THREE.Scene();
+  const cam3D = new THREE.PerspectiveCamera(48, wrap3D.clientWidth / wrap3D.clientHeight, 0.1, 100);
+  cam3D.position.set(0, 3.3, 6.2);
+
+  const ren3D = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  ren3D.setSize(wrap3D.clientWidth, wrap3D.clientHeight);
+  ren3D.setPixelRatio(Math.min(devicePixelRatio, 2));
+  wrap3D.appendChild(ren3D.domElement);
+
+  const ctrl3D = new THREE.OrbitControls(cam3D, ren3D.domElement);
+  ctrl3D.enableDamping = true;
+  ctrl3D.target.set(0, -0.35, 0);
+
+  scene3D.add(new THREE.AmbientLight(0xfff1dc, 0.9));
+  const dir3D = new THREE.DirectionalLight(0xffe8c2, 1.8);
+  dir3D.position.set(5, 8, 6);
+  scene3D.add(dir3D);
+
+  const grupoTaza = new THREE.Group();
+  scene3D.add(grupoTaza);
+
+  const matCeramica = new THREE.MeshStandardMaterial({ color: 0xf4ede0, roughness: 0.22, side: THREE.DoubleSide });
+  const perfil = [
+    new THREE.Vector2(0.01, -1.45), new THREE.Vector2(0.95, -1.45), new THREE.Vector2(1.35, -0.3),
+    new THREE.Vector2(1.46, 0.35), new THREE.Vector2(1.32, 0.35), new THREE.Vector2(1.18, -1.0), new THREE.Vector2(0.01, -1.05)
+  ];
+  grupoTaza.add(new THREE.Mesh(new THREE.LatheGeometry(perfil, 48), matCeramica));
+
+  const asaCurva = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(1.38, 0.12, 0), new THREE.Vector3(1.9, 0.08, 0), new THREE.Vector3(1.88, -0.55, 0), new THREE.Vector3(1.32, -0.75, 0)
+  ]);
+  grupoTaza.add(new THREE.Mesh(new THREE.TubeGeometry(asaCurva, 24, 0.12, 14, false), matCeramica));
+
+  const discoCafe = new THREE.Mesh(
+    new THREE.CircleGeometry(1.3, 48),
+    new THREE.MeshStandardMaterial({ color: 0xa66836, roughness: 0.35 })
+  );
+  discoCafe.rotation.x = -Math.PI / 2;
+  discoCafe.position.y = 0.14;
+  grupoTaza.add(discoCafe);
+
+  const sectoresTaza = [];
+  for (let i = 0; i < 9; i++) {
+    const ang = i * ((Math.PI * 2) / 9);
+    const s = new THREE.Mesh(
+      new THREE.RingGeometry(0.2, 1.32, 14, 1, ang, (Math.PI * 2) / 9),
+      new THREE.MeshBasicMaterial({ color: 0xf2a65a, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
+    );
+    s.rotation.x = -Math.PI / 2;
+    s.position.y = 0.155;
+    s.userData = locales[i];
+    grupoTaza.add(s);
+    sectoresTaza.push(s);
+  }
+
+  let rotarTaza = true;
+  document.getElementById("btn-rotar-taza").addEventListener("click", () => { rotarTaza = !rotarTaza; });
+
+  const ray3D = new THREE.Raycaster();
+  const ptr3D = new THREE.Vector2();
+  let lastClick = { t: 0, id: null };
+
+  ren3D.domElement.addEventListener("pointerup", (e) => {
+    const r = ren3D.domElement.getBoundingClientRect();
+    ptr3D.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    ptr3D.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+    ray3D.setFromCamera(ptr3D, cam3D);
+    const hits = ray3D.intersectObjects(sectoresTaza);
+    if (hits.length) {
+      const loc = hits[0].object.userData;
+      seleccionadoId = loc.id;
+      renderVista();
+      dispararReboteElemento(wrap3D);
+      const now = performance.now();
+      if (now - lastClick.t < 380 && lastClick.id === loc.id) {
+        window.open(loc.enlace, "_blank", "noopener,noreferrer");
+        lastClick = { t: 0, id: null };
+      } else {
+        lastClick = { t: now, id: loc.id };
+      }
+    }
+  });
+
+  function anim3D() {
+    requestAnimationFrame(anim3D);
+    if (rotarTaza) grupoTaza.rotation.y += 0.004;
+    ctrl3D.update();
+    ren3D.render(scene3D, cam3D);
+  }
+  anim3D();
+
+  addEventListener("resize", () => {
+    if (!wrap3D.clientWidth) return;
+    cam3D.aspect = wrap3D.clientWidth / wrap3D.clientHeight;
+    cam3D.updateProjectionMatrix();
+    ren3D.setSize(wrap3D.clientWidth, wrap3D.clientHeight);
+  });
+
+  aplicarTextosIdioma();
+  renderVista();
+  setInterval(renderVista, 30000);
+</script>
+</body>
+</html>

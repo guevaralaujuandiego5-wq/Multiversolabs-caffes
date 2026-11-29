@@ -6,11 +6,11 @@
 <title>9 Cafés de Montepaone | MultiversoLabs</title>
 <style>
   :root {
-    --bg-matte: #16222f;
-    --glass-bg: rgba(28, 46, 66, 0.46);
-    --glass-border: rgba(140, 185, 225, 0.25);
-    --text-main: #e6eff8;
-    --text-muted: #b4c8dc;
+    --bg-matte: #0b0d10;
+    --glass-bg: rgba(0, 0, 0, 0.52);
+    --glass-border: rgba(255, 255, 255, 0.18);
+    --text-main: #f0f4f8;
+    --text-muted: #c2cbd4;
     --accent-blue: #5c9ce6;
     --accent-amber: #f2a65a;
     --ok: #58c99d;
@@ -30,12 +30,12 @@
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--glass-border);
     border-radius: 16px;
-    box-shadow: 0 8px 32px rgba(5, 12, 22, 0.4);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.35s ease;
   }
   .glass:hover {
     border-color: rgba(242, 166, 90, 0.55);
-    box-shadow: 0 12px 36px rgba(92, 156, 230, 0.22), 0 0 18px rgba(242, 166, 90, 0.14);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 18px rgba(242, 166, 90, 0.16);
     transform: translateY(-3px) scale(1.008);
   }
 
@@ -52,11 +52,11 @@
   @keyframes bloquePulso {
     0%, 100% {
       transform: translateY(0) scale(1);
-      box-shadow: 0 8px 30px rgba(5, 12, 22, 0.4), 0 0 0 rgba(242, 166, 90, 0);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), 0 0 0 rgba(242, 166, 90, 0);
     }
     45% {
       transform: translateY(-4px) scale(1.012);
-      box-shadow: 0 14px 36px rgba(92, 156, 230, 0.25), 0 0 22px rgba(242, 166, 90, 0.22);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 22px rgba(242, 166, 90, 0.22);
     }
     70% {
       transform: translateY(1px) scale(0.996);
@@ -78,7 +78,7 @@
   }
 
   .btn-glass {
-    background: rgba(40, 68, 98, 0.42);
+    background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(8px);
     border: 1px solid var(--glass-border);
     color: var(--text-main);
@@ -93,8 +93,8 @@
     font-size: 0.9rem;
   }
   .btn-glass:hover, .btn-glass.active {
-    background: rgba(92, 156, 230, 0.35);
-    border-color: var(--accent-blue);
+    background: rgba(242, 166, 90, 0.25);
+    border-color: var(--accent-amber);
     transform: translateY(-2px);
   }
 
@@ -105,13 +105,14 @@
   }
   .menu-btn {
     pointer-events: auto; font-size: 2rem;
-    background: rgba(22, 34, 47, 0.52); border: 1px solid var(--glass-border);
+    background: rgba(0, 0, 0, 0.62); border: 1px solid var(--glass-border);
     color: var(--text-main); border-radius: 12px; padding: 4px 14px; cursor: pointer;
     backdrop-filter: blur(8px);
   }
   .dropdown-menu {
     pointer-events: auto; position: absolute; top: 76px; left: 28px;
     display: none; flex-direction: column; gap: 10px; padding: 15px; width: 245px;
+    background: rgba(0, 0, 0, 0.78);
   }
   .dropdown-menu.active { display: flex; }
 
@@ -121,15 +122,27 @@
   }
   .lang-label { font-size: 0.78rem; color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase; }
   .lang-select {
-    background: rgba(16, 29, 43, 0.82); color: var(--text-main);
+    background: rgba(0, 0, 0, 0.75); color: var(--text-main);
     border: 1px solid var(--glass-border); border-radius: 10px;
     padding: 8px 10px; font-size: 0.88rem; cursor: pointer;
   }
 
-  .logo-3d { position: fixed; top: 15px; right: 20px; z-index: 100; perspective: 600px; cursor: pointer; pointer-events: auto; }
-  .taza-box { width: 55px; height: 55px; transform-style: preserve-3d; animation: girar 6s infinite linear; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.25); backdrop-filter: blur(6px); border-radius: 50%; border: 1px solid rgba(255,255,255,0.7); box-shadow: 0 4px 12px rgba(0,0,0,0.25); transition: transform 0.2s; }
-  .logo-3d:hover .taza-box { animation-play-state: paused; transform: scale(1.15) rotateY(20deg); }
-  @keyframes girar { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(360deg); } }
+  .logo-3d { position: fixed; top: 15px; right: 20px; z-index: 100; perspective: 600px; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+  .taza-box {
+    width: 55px; height: 55px; transform-style: preserve-3d;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
+    border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+  .taza-box.coin-spin {
+    animation: giroMoneda 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes giroMoneda {
+    0% { transform: rotateY(0deg) scale(1); }
+    35% { transform: rotateY(540deg) scale(1.14); }
+    100% { transform: rotateY(1080deg) scale(1); }
+  }
 
   .hero {
     min-height: 76vh; display: flex; flex-direction: column;
@@ -144,20 +157,27 @@
   }
   .bitacora-box {
     width: 100%; max-width: 1060px;
-    padding: 32px; position: relative; overflow: hidden;
+    padding: 36px 32px; position: relative; overflow: hidden;
   }
   .bitacora-box::after {
     content: ""; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(180, 220, 255, 0.18), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
     animation: sheen 6s infinite;
   }
   @keyframes sheen { 0% { left: -100%; } 40%, 100% { left: 150%; } }
+
+  #heroTitle {
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
 
   section { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
 
   .search-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
   .search-input, .filter-select {
-    background: rgba(16, 29, 43, 0.72); color: var(--text-main);
+    background: rgba(0, 0, 0, 0.65); color: var(--text-main);
     border: 1px solid var(--glass-border); border-radius: 10px;
     padding: 10px 14px; font-size: 0.92rem;
   }
@@ -173,7 +193,7 @@
 
   .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .chip {
-    background: rgba(22, 38, 56, 0.72); color: var(--text-main);
+    background: rgba(0, 0, 0, 0.62); color: var(--text-main);
     border: 1px solid var(--glass-border); border-radius: 999px;
     padding: 6px 12px; font-size: 0.82rem; cursor: pointer;
   }
@@ -189,7 +209,7 @@
 
   .data-box {
     margin-top: 14px; padding: 14px; border-radius: 12px;
-    background: rgba(14, 26, 39, 0.58); border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(0, 0, 0, 0.48); border: 1px solid rgba(255, 255, 255, 0.1);
     display: grid; gap: 8px; font-size: 0.9rem; line-height: 1.45;
   }
 
@@ -197,7 +217,7 @@
   @media (max-width: 860px) { .taza-grid { grid-template-columns: 1fr; } }
   #taza-canvas-wrap {
     width: 100%; height: 340px; border-radius: 14px; overflow: hidden;
-    background: rgba(10, 19, 30, 0.72); border: 1px solid var(--glass-border);
+    background: rgba(0, 0, 0, 0.62); border: 1px solid var(--glass-border);
   }
 
   .book-container {
@@ -248,8 +268,8 @@
     </div>
   </nav>
 
-  <div class="logo-3d" title="Café & Natura" onclick="this.querySelector('.taza-box').style.transform='rotateY(180deg) scale(1.2)'">
-    <div class="taza-box">
+  <div class="logo-3d" id="logoTazaBtn" title="Café & Natura">
+    <div class="taza-box" id="tazaCoinBox">
       <svg width="34" height="34" viewBox="0 0 24 24" fill="#5c3a21" stroke="#fff" stroke-width="1.5">
         <path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
         <path d="M6 1v3M10 1v3M14 1v3" stroke="#fff" stroke-linecap="round"/>
@@ -262,7 +282,7 @@
   <div class="hero-bg" id="heroBg"></div>
   <div class="bitacora-box glass ambient-pulse" style="--pulse-delay: 0s;">
     <span class="pill pill-lab" id="heroBadge">Calabria / Montepaone</span>
-    <h1 id="heroTitle" style="font-size: 2rem; margin-bottom: 10px;">Spazio di Lavoro & Costellazione Caffè</h1>
+    <h1 id="heroTitle">Costellazione Caffè - Montepaone</h1>
     <p id="heroDesc" style="opacity: 0.92; max-width: 760px; margin: 0 auto 18px; line-height: 1.55;">
       Ambiente di lavoro e pausa collegato ai 9 caffè di Montepaone, con orario in tempo reale in Italia e simulatore di tazza 3D.
     </p>
@@ -295,7 +315,7 @@
     <div class="grid-cafes">
       <div class="glass ambient-pulse" style="padding: 14px; --pulse-delay: 1.4s;">
         <svg class="mapa-montepaone" viewBox="0 0 600 340" role="img" aria-label="Mapa de los 9 cafés en Montepaone">
-          <rect width="600" height="340" fill="rgba(16, 34, 46, 0.85)" />
+          <rect width="600" height="340" fill="rgba(0, 0, 0, 0.72)" />
           <path d="M0,280 Q300,262 600,290 L600,340 L0,340 Z" fill="#2a6f7b" opacity=".38" />
           <line x1="40" y1="168" x2="560" y2="168" stroke="#f2a65a" stroke-width="2.5" stroke-dasharray="6 6" opacity=".6" />
           <text x="45" y="155" fill="#f2a65a" font-size="11" id="svgEje">Asse Via Nazionale / Lido</text>
@@ -354,7 +374,6 @@
     <p id="eticaTexto" style="font-size:0.85rem; color:var(--text-muted);">Etica digitale per design: nessun cookie di tracciamento o terze parti invasive.</p>
     <div style="margin-top: 14px; display:flex; gap:10px; flex-wrap:wrap;">
       <a href="https://multiversolabs.space" target="_blank" rel="noopener noreferrer" class="btn-glass">Multiversolabs.space</a>
-      <a href="https://www.buymeacoffee.com" target="_blank" rel="noopener noreferrer" class="btn-glass">☕ Buy Me a Coffee</a>
     </div>
   </div>
   <div class="glass ambient-pulse" style="padding: 16px; --pulse-delay: 2.3s;">
@@ -378,7 +397,7 @@
       btnCambiarFoto: "↻ Cambia vista", btnIrBuscador: "🔍 Cerca caffè",
       tituloBuscador: "Ricerca dei 9 Caffè · Montepaone",
       buscadorPh: "Cerca per nome, via o specialità...",
-      servTodos: "Tutti i servizi", servTerraza: "Terrazza", servDomicilio: "Consegna", servParaLlevar: "Asporto",
+      servTodos: "Tutti i servizi", servTerraza: "Terrazza", servDomicilio: "Consegna", servParaLlevar: "Asporto", serv24h: "24h",
       btnAbiertos: "Aperti ora", relojPrefijo: "Ora Italia",
       svgEje: "Asse Via Nazionale / Lido",
       abierto: "Aperto ora", cerrado: "Chiuso ora", cerradoHoy: "Chiuso oggi",
@@ -399,12 +418,12 @@
       navCafes: "9 Montepaone Cafés", navTaza: "3D Cup", navCuaderno: "Visual Notebook",
       navGoogle: "Top Google", navContacto: "Contact", lblIdioma: "Language",
       heroBadge: "Calabria / Montepaone",
-      heroTitle: "Workspace & Coffee Constellation",
+      heroTitle: "Costellazione Caffè - Montepaone",
       heroDesc: "Workspace and pause hub connected to Montepaone's 9 cafés, with live Italy time and a 3D cup simulator.",
       btnCambiarFoto: "↻ Switch view", btnIrBuscador: "🔍 Search café",
       tituloBuscador: "Search the 9 Cafés · Montepaone",
       buscadorPh: "Search by name, street or specialty...",
-      servTodos: "All services", servTerraza: "Terrace", servDomicilio: "Delivery", servParaLlevar: "Takeaway",
+      servTodos: "All services", servTerraza: "Terrace", servDomicilio: "Delivery", servParaLlevar: "Takeaway", serv24h: "24h",
       btnAbiertos: "Open now", relojPrefijo: "Italy Time",
       svgEje: "Via Nazionale / Lido Axis",
       abierto: "Open now", cerrado: "Closed now", cerradoHoy: "Closed today",
@@ -425,12 +444,12 @@
       navCafes: "9 Cafés Montepaone", navTaza: "3D-Tasse", navCuaderno: "Bildheft",
       navGoogle: "Top Google", navContacto: "Kontakt", lblIdioma: "Sprache",
       heroBadge: "Kalabrien / Montepaone",
-      heroTitle: "Arbeitsraum & Café-Konstellation",
+      heroTitle: "Costellazione Caffè - Montepaone",
       heroDesc: "Arbeits- und Pausenbereich verbunden mit den 9 Cafés in Montepaone, inklusive Italien-Zeit und 3D-Tasse.",
       btnCambiarFoto: "↻ Ansicht wechseln", btnIrBuscador: "🔍 Café suchen",
       tituloBuscador: "Suche in 9 Cafés · Montepaone",
       buscadorPh: "Nach Name, Straße oder Spezialität suchen...",
-      servTodos: "Alle Dienste", servTerraza: "Terrasse", servDomicilio: "Lieferung", servParaLlevar: "Zum Mitnehmen",
+      servTodos: "Alle Dienste", servTerraza: "Terrasse", servDomicilio: "Lieferung", servParaLlevar: "Zum Mitnehmen", serv24h: "24h",
       btnAbiertos: "Jetzt geöffnet", relojPrefijo: "Zeit Italien",
       svgEje: "Achse Via Nazionale / Lido",
       abierto: "Jetzt geöffnet", cerrado: "Jetzt geschlossen", cerradoHoy: "Heute geschlossen",
@@ -451,12 +470,12 @@
       navCafes: "9 Cafés Montepaone", navTaza: "Tasse 3D", navCuaderno: "Carnet Visuel",
       navGoogle: "Top Google", navContacto: "Contact", lblIdioma: "Langue",
       heroBadge: "Calabre / Montepaone",
-      heroTitle: "Espace de Travail & Constellation Café",
+      heroTitle: "Costellazione Caffè - Montepaone",
       heroDesc: "Espace de travail et de pause relié aux 9 cafés de Montepaone, heure d'Italie en direct et tasse 3D.",
       btnCambiarFoto: "↻ Changer de vue", btnIrBuscador: "🔍 Chercher un café",
       tituloBuscador: "Recherche des 9 Cafés · Montepaone",
       buscadorPh: "Rechercher par nom, rue ou spécialité...",
-      servTodos: "Tous les services", servTerraza: "Terrasse", servDomicilio: "Livraison", servParaLlevar: "À emporter",
+      servTodos: "Tous les services", servTerraza: "Terrasse", servDomicilio: "Livraison", servParaLlevar: "À emporter", serv24h: "24h",
       btnAbiertos: "Ouverts maintenant", relojPrefijo: "Heure Italie",
       svgEje: "Axe Via Nazionale / Lido",
       abierto: "Ouvert maintenant", cerrado: "Fermé maintenant", cerradoHoy: "Fermé aujourd'hui",
@@ -477,12 +496,12 @@
       navCafes: "9 Cafés Montepaone", navTaza: "Taza 3D", navCuaderno: "Cuaderno Visual",
       navGoogle: "Top Google", navContacto: "Contacto", lblIdioma: "Idioma",
       heroBadge: "Calabria / Montepaone",
-      heroTitle: "Constelación Cafetera - Montepaone",
+      heroTitle: "Costellazione Caffè - Montepaone",
       heroDesc: "Entorno de trabajo y pausa conectado a los 9 cafés de Montepaone, con horario en vivo de Italia y simulador de taza en 3D.",
       btnCambiarFoto: "↻ Cambiar vista", btnIrBuscador: "🔍 Buscar café",
       tituloBuscador: "Buscador de los 9 Cafés · Montepaone",
       buscadorPh: "Buscar por nombre, calle o especialidad...",
-      servTodos: "Todos los servicios", servTerraza: "Terraza", servDomicilio: "Domicilio", servParaLlevar: "Para llevar",
+      servTodos: "Todos los servicios", servTerraza: "Terraza", servDomicilio: "Domicilio", servParaLlevar: "Para llevar", serv24h: "24h",
       btnAbiertos: "Abiertos ahora", relojPrefijo: "Hora Italia",
       svgEje: "Eje Via Nazionale / Lido",
       abierto: "Abierto ahora", cerrado: "Cerrado ahora", cerradoHoy: "Cerrado hoy",
@@ -502,6 +521,16 @@
 
   let idiomaActual = "it";
   const t = () => i18n[idiomaActual] || i18n.it;
+
+  // Giro rápido tipo moneda al tocar/clicar la tacita superior derecha
+  const logoTazaBtn = document.getElementById("logoTazaBtn");
+  const tazaCoinBox = document.getElementById("tazaCoinBox");
+  function girarTacitaMoneda() {
+    tazaCoinBox.classList.remove("coin-spin");
+    void tazaCoinBox.offsetWidth;
+    tazaCoinBox.classList.add("coin-spin");
+  }
+  logoTazaBtn.addEventListener("pointerdown", girarTacitaMoneda);
 
   // Rebote y brillo al interactuar con cualquier tarjeta o botón
   function dispararReboteElemento(el) {
